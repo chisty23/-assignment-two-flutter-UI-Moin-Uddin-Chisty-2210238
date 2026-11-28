@@ -59,6 +59,12 @@ void main() {
     await tapNavigation(tester, 1);
 
     expect(find.text('5 OPEN · 0 DONE'), findsOneWidget);
+    await tester.tap(find.text('Show completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('No completed tasks yet.'), findsOneWidget);
+    await tester.tap(find.text('Show open'));
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byType(TextField).first, 'database');
     await tester.pumpAndSettle();
     expect(find.text('Prepare database assignment'), findsOneWidget);
@@ -81,6 +87,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('add-task-button')));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Add task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a task name first.'), findsOneWidget);
+    expect(find.text('Add a task'), findsOneWidget);
+
     await tester.enterText(
       find.byType(TextField).last,
       'Review graph algorithms',
@@ -163,6 +174,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
 
+    final dailyReminderSwitch = find.byType(Switch).at(1);
+    await tester.tap(dailyReminderSwitch);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(dailyReminderSwitch).value, isFalse);
+
     await tester.tap(find.byTooltip('Profile settings'));
     await tester.pumpAndSettle();
     expect(find.text('Profile settings'), findsOneWidget);
@@ -174,6 +190,32 @@ void main() {
     expect(
       find.text('This study planner demo has no account session to end.'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('dark mode switch changes the app theme globally', (
+    tester,
+  ) async {
+    await pumpMobileApp(tester);
+    await tapNavigation(tester, 2);
+
+    final darkModeSwitch = find.byType(Switch).at(2);
+    expect(tester.widget<Switch>(darkModeSwitch).value, isFalse);
+    await tester.tap(darkModeSwitch);
+    await tester.pumpAndSettle();
+
+    final pageViewContext = tester.element(find.byType(PageView));
+    expect(Theme.of(pageViewContext).brightness, Brightness.dark);
+    expect(
+      Theme.of(pageViewContext).colorScheme.surface,
+      const Color(0xFF1A2232),
+    );
+    expect(tester.widget<Switch>(darkModeSwitch).value, isTrue);
+
+    await tapNavigation(tester, 0);
+    expect(
+      Theme.of(tester.element(find.byType(PageView))).brightness,
+      Brightness.dark,
     );
   });
 }

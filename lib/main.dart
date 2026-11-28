@@ -14,8 +14,24 @@ const _green = Color(0xFF31B98B);
 const _orange = Color(0xFFF3A543);
 const _red = Color(0xFFED6B78);
 
-class StudyFlowApp extends StatelessWidget {
+Color _inkColor(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurface;
+Color _mutedColor(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurfaceVariant;
+Color _surfaceColor(BuildContext context) =>
+    Theme.of(context).colorScheme.surface;
+Color _lineColor(BuildContext context) =>
+    Theme.of(context).colorScheme.outlineVariant;
+
+class StudyFlowApp extends StatefulWidget {
   const StudyFlowApp({super.key});
+
+  @override
+  State<StudyFlowApp> createState() => _StudyFlowAppState();
+}
+
+class _StudyFlowAppState extends State<StudyFlowApp> {
+  bool _darkMode = false;
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +41,16 @@ class StudyFlowApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: _canvas,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _blue,
-          primary: _blue,
-          surface: Colors.white,
-        ),
+        colorScheme:
+            ColorScheme.fromSeed(
+              seedColor: _blue,
+              primary: _blue,
+              surface: Colors.white,
+            ).copyWith(
+              onSurface: _ink,
+              onSurfaceVariant: _muted,
+              outlineVariant: _line,
+            ),
         textTheme: const TextTheme(
           bodyLarge: TextStyle(color: _ink),
           bodyMedium: TextStyle(color: _ink),
@@ -41,13 +62,50 @@ class StudyFlowApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const StudyFlowShell(),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF101522),
+        colorScheme:
+            ColorScheme.fromSeed(
+              seedColor: _blue,
+              brightness: Brightness.dark,
+            ).copyWith(
+              primary: _blue,
+              surface: const Color(0xFF1A2232),
+              onSurface: const Color(0xFFE8EDF6),
+              onSurfaceVariant: const Color(0xFFAAB5C7),
+              outlineVariant: const Color(0xFF343E50),
+            ),
+        textTheme: const TextTheme(
+          bodyLarge: TextStyle(color: Color(0xFFE8EDF6)),
+          bodyMedium: TextStyle(color: Color(0xFFE8EDF6)),
+          titleLarge: TextStyle(
+            color: Color(0xFFE8EDF6),
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+      ),
+      themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
+      home: StudyFlowShell(
+        darkMode: _darkMode,
+        onDarkModeChanged: (value) => setState(() => _darkMode = value),
+      ),
     );
   }
 }
 
 class StudyFlowShell extends StatefulWidget {
-  const StudyFlowShell({super.key});
+  const StudyFlowShell({
+    super.key,
+    required this.darkMode,
+    required this.onDarkModeChanged,
+  });
+
+  final bool darkMode;
+  final ValueChanged<bool> onDarkModeChanged;
 
   @override
   State<StudyFlowShell> createState() => _StudyFlowShellState();
@@ -151,7 +209,10 @@ class _StudyFlowShellState extends State<StudyFlowShell> {
               onToggleTask: _toggleTask,
               onAddTask: _addTask,
             ),
-            const ProfilePage(),
+            ProfilePage(
+              darkMode: widget.darkMode,
+              onDarkModeChanged: widget.onDarkModeChanged,
+            ),
             ProgressPage(
               completedTaskCount: _tasks.where((task) => task.completed).length,
             ),
@@ -172,9 +233,9 @@ class _StudyFlowShellState extends State<StudyFlowShell> {
         currentIndex: _currentPage,
         onTap: _selectPage,
         type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
+        backgroundColor: _surfaceColor(context),
         selectedItemColor: _blue,
-        unselectedItemColor: _muted,
+        unselectedItemColor: _mutedColor(context),
         selectedFontSize: 10,
         unselectedFontSize: 10,
         showUnselectedLabels: true,
@@ -225,14 +286,14 @@ class _HomePageState extends State<_HomePage> {
             children: [
               const _InitialsAvatar(size: 42),
               const SizedBox(width: 11),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Good morning,',
                       style: TextStyle(
-                        color: _muted,
+                        color: _mutedColor(context),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -346,7 +407,7 @@ class _WeekStrip extends StatelessWidget {
                   Text(
                     _days[index],
                     style: TextStyle(
-                      color: selected ? Colors.white70 : _muted,
+                      color: selected ? Colors.white70 : _mutedColor(context),
                       fontSize: 9,
                       fontWeight: FontWeight.w600,
                     ),
@@ -355,7 +416,7 @@ class _WeekStrip extends StatelessWidget {
                   Text(
                     _dates[index],
                     style: TextStyle(
-                      color: selected ? Colors.white : _ink,
+                      color: selected ? Colors.white : _inkColor(context),
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                     ),
@@ -484,7 +545,9 @@ class _HomeTaskCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: task.completed ? _muted : _ink,
+                        color: task.completed
+                            ? _mutedColor(context)
+                            : _inkColor(context),
                         decoration: task.completed
                             ? TextDecoration.lineThrough
                             : null,
@@ -495,7 +558,10 @@ class _HomeTaskCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       '${task.subject} · Due ${task.due}',
-                      style: const TextStyle(color: _muted, fontSize: 10),
+                      style: TextStyle(
+                        color: _mutedColor(context),
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
@@ -552,14 +618,17 @@ class _ClassCard extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: _ink,
+            style: TextStyle(
+              color: _inkColor(context),
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 5),
-          Text(time, style: const TextStyle(color: _muted, fontSize: 10)),
+          Text(
+            time,
+            style: TextStyle(color: _mutedColor(context), fontSize: 10),
+          ),
         ],
       ),
     );
@@ -671,8 +740,11 @@ class _TasksPageState extends State<_TasksPage> {
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
               hintText: 'Search tasks, subjects...',
-              hintStyle: const TextStyle(color: _muted, fontSize: 13),
-              prefixIcon: const Icon(Icons.search_rounded, color: _muted),
+              hintStyle: TextStyle(color: _mutedColor(context), fontSize: 13),
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: _mutedColor(context),
+              ),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
@@ -682,17 +754,20 @@ class _TasksPageState extends State<_TasksPage> {
                         _searchController.clear();
                         setState(() => _query = '');
                       },
-                      icon: const Icon(Icons.close_rounded, color: _muted),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: _mutedColor(context),
+                      ),
                     ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: _surfaceColor(context),
               contentPadding: const EdgeInsets.symmetric(vertical: 13),
               border: OutlineInputBorder(
                 borderSide: BorderSide.none,
                 borderRadius: BorderRadius.circular(16),
               ),
               enabledBorder: OutlineInputBorder(
-                borderSide: const BorderSide(color: _line),
+                borderSide: BorderSide(color: _lineColor(context)),
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
@@ -703,8 +778,8 @@ class _TasksPageState extends State<_TasksPage> {
               Expanded(
                 child: Text(
                   '${widget.tasks.length - completedCount} OPEN · $completedCount DONE',
-                  style: const TextStyle(
-                    color: _muted,
+                  style: TextStyle(
+                    color: _mutedColor(context),
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
@@ -724,6 +799,10 @@ class _TasksPageState extends State<_TasksPage> {
               ),
             ],
           ),
+          if (_showCompleted && visibleTasks.isEmpty) ...[
+            const SizedBox(height: 7),
+            const _EmptyTasksMessage(message: 'No completed tasks yet.'),
+          ],
           if (todayTasks.isNotEmpty || !_showCompleted) ...[
             const SizedBox(height: 7),
             SectionHeading(
@@ -825,7 +904,9 @@ class _TaskCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: task.completed ? _muted : _ink,
+                    color: task.completed
+                        ? _mutedColor(context)
+                        : _inkColor(context),
                     decoration: task.completed
                         ? TextDecoration.lineThrough
                         : null,
@@ -838,7 +919,7 @@ class _TaskCard extends StatelessWidget {
                   '${task.subject} · ${task.due}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _muted, fontSize: 10),
+                  style: TextStyle(color: _mutedColor(context), fontSize: 10),
                 ),
               ],
             ),
@@ -855,16 +936,18 @@ class _TaskCard extends StatelessWidget {
 }
 
 class _EmptyTasksMessage extends StatelessWidget {
-  const _EmptyTasksMessage();
+  const _EmptyTasksMessage({this.message = 'No tasks here yet.'});
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
-    return const _Panel(
-      padding: EdgeInsets.all(16),
+    return _Panel(
+      padding: const EdgeInsets.all(16),
       child: Center(
         child: Text(
-          'No tasks here yet.',
-          style: TextStyle(color: _muted, fontSize: 12),
+          message,
+          style: TextStyle(color: _mutedColor(context), fontSize: 12),
         ),
       ),
     );
@@ -872,7 +955,14 @@ class _EmptyTasksMessage extends StatelessWidget {
 }
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({
+    super.key,
+    required this.darkMode,
+    required this.onDarkModeChanged,
+  });
+
+  final bool darkMode;
+  final ValueChanged<bool> onDarkModeChanged;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -881,7 +971,6 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   bool _notifications = true;
   bool _dailyReminder = true;
-  bool _darkMode = false;
 
   @override
   Widget build(BuildContext context) {
@@ -897,7 +986,7 @@ class _ProfilePageState extends State<ProfilePage> {
             onAction: () => _showProfileSettingsDialog(context),
           ),
           const SizedBox(height: 18),
-          const Center(
+          Center(
             child: Column(
               children: [
                 _InitialsAvatar(size: 76),
@@ -915,7 +1004,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 Text(
                   'CSE · 12th Semester',
                   style: TextStyle(
-                    color: _muted,
+                    color: _mutedColor(context),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -924,10 +1013,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           const SizedBox(height: 21),
-          const Text(
+          Text(
             'Personal details',
             style: TextStyle(
-              color: _ink,
+              color: _inkColor(context),
               fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
@@ -970,10 +1059,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Preferences',
             style: TextStyle(
-              color: _ink,
+              color: _inkColor(context),
               fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
@@ -1000,8 +1089,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 _PreferenceRow(
                   icon: Icons.dark_mode_outlined,
                   label: 'Dark mode',
-                  value: _darkMode,
-                  onChanged: (value) => setState(() => _darkMode = value),
+                  value: widget.darkMode,
+                  onChanged: widget.onDarkModeChanged,
                 ),
               ],
             ),
@@ -1013,8 +1102,8 @@ class _ProfilePageState extends State<ProfilePage> {
               onPressed: () => _showLogoutDialog(context),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _red,
-                side: const BorderSide(color: _line),
-                backgroundColor: Colors.white,
+                side: BorderSide(color: _lineColor(context)),
+                backgroundColor: _surfaceColor(context),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15),
@@ -1054,8 +1143,8 @@ class _ProfileDetail extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: _inkColor(context),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -1119,7 +1208,8 @@ class _DetailDivider extends StatelessWidget {
   const _DetailDivider();
 
   @override
-  Widget build(BuildContext context) => const Divider(height: 1, color: _line);
+  Widget build(BuildContext context) =>
+      Divider(height: 1, color: _lineColor(context));
 }
 
 class ProgressPage extends StatefulWidget {
@@ -1171,8 +1261,8 @@ class _ProgressPageState extends State<ProgressPage> {
                   child: Text(
                     weekLabel,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _ink,
+                    style: TextStyle(
+                      color: _inkColor(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1232,11 +1322,11 @@ class _ProgressPageState extends State<ProgressPage> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Study time',
                         style: TextStyle(
-                          color: _ink,
+                          color: _inkColor(context),
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                         ),
@@ -1253,9 +1343,9 @@ class _ProgressPageState extends State<ProgressPage> {
                   ],
                 ),
                 const SizedBox(height: 5),
-                const Text(
+                Text(
                   'Your daily study activity',
-                  style: TextStyle(color: _muted, fontSize: 10),
+                  style: TextStyle(color: _mutedColor(context), fontSize: 10),
                 ),
                 const SizedBox(height: 14),
                 SizedBox(
@@ -1289,8 +1379,8 @@ class _ProgressPageState extends State<ProgressPage> {
                               const SizedBox(height: 6),
                               Text(
                                 ['M', 'T', 'W', 'T', 'F', 'S', 'S'][index],
-                                style: const TextStyle(
-                                  color: _muted,
+                                style: TextStyle(
+                                  color: _mutedColor(context),
                                   fontSize: 9,
                                 ),
                               ),
@@ -1304,10 +1394,10 @@ class _ProgressPageState extends State<ProgressPage> {
                 const SizedBox(height: 13),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: const LinearProgressIndicator(
+                  child: LinearProgressIndicator(
                     value: 0.78,
                     minHeight: 6,
-                    backgroundColor: _line,
+                    backgroundColor: _lineColor(context),
                     valueColor: AlwaysStoppedAnimation<Color>(_blue),
                   ),
                 ),
@@ -1395,9 +1485,9 @@ class _MetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _surfaceColor(context),
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: _line),
+        border: Border.all(color: _lineColor(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1417,8 +1507,8 @@ class _MetricCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: _inkColor(context),
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
@@ -1430,7 +1520,7 @@ class _MetricCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               label,
-              style: const TextStyle(color: _muted, fontSize: 9),
+              style: TextStyle(color: _mutedColor(context), fontSize: 9),
             ),
           ),
         ],
@@ -1493,8 +1583,8 @@ class _SubjectProgressCard extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _ink,
+                        style: TextStyle(
+                          color: _inkColor(context),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1513,7 +1603,7 @@ class _SubjectProgressCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: _muted, fontSize: 9),
+                  style: TextStyle(color: _mutedColor(context), fontSize: 9),
                 ),
                 const SizedBox(height: 7),
                 ClipRRect(
@@ -1521,7 +1611,7 @@ class _SubjectProgressCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 5,
-                    backgroundColor: _line,
+                    backgroundColor: _lineColor(context),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                   ),
                 ),
@@ -1555,8 +1645,8 @@ class ScreenHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              color: _ink,
+            style: TextStyle(
+              color: _inkColor(context),
               fontSize: 23,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.6,
@@ -1592,8 +1682,8 @@ class SectionHeading extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              color: _ink,
+            style: TextStyle(
+              color: _inkColor(context),
               fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
@@ -1603,8 +1693,8 @@ class SectionHeading extends StatelessWidget {
           if (onAction == null)
             Text(
               action!,
-              style: const TextStyle(
-                color: _muted,
+              style: TextStyle(
+                color: _mutedColor(context),
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
@@ -1642,9 +1732,9 @@ class _Panel extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _surfaceColor(context),
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: _line),
+        border: Border.all(color: _lineColor(context)),
       ),
       child: child,
     );
@@ -1699,7 +1789,7 @@ class _IconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: _surfaceColor(context),
       borderRadius: BorderRadius.circular(14),
       child: Tooltip(
         message: semanticLabel,
@@ -1712,7 +1802,7 @@ class _IconButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 21,
-              color: _ink,
+              color: _inkColor(context),
               semanticLabel: semanticLabel,
             ),
           ),
@@ -1818,10 +1908,10 @@ void _showSubjectsDialog(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Subject progress',
               style: TextStyle(
-                color: _ink,
+                color: _inkColor(sheetContext),
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
