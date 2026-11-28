@@ -21,5 +21,13 @@ flutter run
 flutter test
 ```
 
+## Manual Netlify deploy
+
+```sh
+flutter build web --base-href /
+```
+
+Upload the generated `build/web` folder to Netlify.
+
 Record the mobile demo separately and attach it to the Google Classroom
 submission; do not add the video to this repository.
