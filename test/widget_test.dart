@@ -218,4 +218,20 @@ void main() {
       Brightness.dark,
     );
   });
+
+  testWidgets('profile preference switches retain their session values', (
+    tester,
+  ) async {
+    await pumpMobileApp(tester);
+    await tapNavigation(tester, 2);
+
+    final dailyReminderSwitch = find.byType(Switch).at(1);
+    await tester.tap(dailyReminderSwitch);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(dailyReminderSwitch).value, isFalse);
+
+    await tapNavigation(tester, 0);
+    await tapNavigation(tester, 2);
+    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
+  });
 }

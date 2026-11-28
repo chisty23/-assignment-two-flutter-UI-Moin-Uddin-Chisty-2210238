@@ -22,6 +22,10 @@ Color _surfaceColor(BuildContext context) =>
     Theme.of(context).colorScheme.surface;
 Color _lineColor(BuildContext context) =>
     Theme.of(context).colorScheme.outlineVariant;
+Color _themedTint(BuildContext context, Color tint) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? Color.alphaBlend(tint.withValues(alpha: 0.18), _surfaceColor(context))
+    : tint;
 
 class StudyFlowApp extends StatefulWidget {
   const StudyFlowApp({super.key});
@@ -599,7 +603,7 @@ class _ClassCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: tint,
+        color: _themedTint(context, tint),
         borderRadius: BorderRadius.circular(17),
       ),
       child: Column(
@@ -968,12 +972,17 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePageState extends State<ProfilePage>
+    with AutomaticKeepAliveClientMixin<ProfilePage> {
   bool _notifications = true;
   bool _dailyReminder = true;
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 15, 20, 22),
       child: Column(
@@ -1369,7 +1378,7 @@ class _ProgressPageState extends State<ProgressPage> {
                                       decoration: BoxDecoration(
                                         color: isToday
                                             ? _blue
-                                            : const Color(0xFFDCE6FA),
+                                            : _lineColor(context),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                     ),
@@ -1496,7 +1505,7 @@ class _MetricCard extends StatelessWidget {
             width: 29,
             height: 29,
             decoration: BoxDecoration(
-              color: tint,
+              color: _themedTint(context, tint),
               borderRadius: BorderRadius.circular(9),
             ),
             child: Icon(icon, size: 17, color: color),
@@ -1558,7 +1567,7 @@ class _SubjectProgressCard extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: tint,
+              color: _themedTint(context, tint),
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
@@ -1823,7 +1832,7 @@ class _SmallIcon extends StatelessWidget {
       width: 27,
       height: 27,
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF1FF),
+        color: _themedTint(context, const Color(0xFFEAF1FF)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(icon, size: 15, color: _blue),
